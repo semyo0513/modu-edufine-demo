@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>모두의에듀파인 스마트대시보드 — 웹 데모</title>
+<meta name="description" content="교사용 업무 대시보드 '모두의에듀파인 스마트대시보드'를 예시 데이터로 체험하는 웹 데모입니다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{
+  --void:#050811; --bg:#080E1A; --panel:#0B1528; --card:#0D182E; --card-h:#132342;
+  --border:#1E355B; --cyan:#00F0FF; --sky:#38BDF8; --purple:#A855F7; --pink:#F472B6;
+  --amber:#F59E0B; --emerald:#10B981; --rose:#F43F5E;
+  --text:#F1F5F9; --muted:#94A3B8; --dim:#64748B;
+  --r:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--void);color:var(--text);font-family:Pretendard,system-ui,-apple-system,'Malgun Gothic',sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+
+/* ── 상단 소개 ───────────────────── */
+.hero{position:relative;overflow:hidden;padding:72px 24px 56px;text-align:center;
+  background:radial-gradient(900px 420px at 50% -10%,rgba(0,240,255,.16),transparent 70%),
+             radial-gradient(700px 360px at 85% 10%,rgba(168,85,247,.14),transparent 70%),var(--void)}
+.badge{display:inline-flex;gap:8px;align-items:center;font-size:12px;font-weight:700;letter-spacing:.08em;
+  color:var(--cyan);border:1px solid rgba(0,240,255,.35);background:rgba(0,240,255,.06);padding:6px 12px;border-radius:999px}
+.badge i{width:7px;height:7px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px var(--cyan)}
+.hero h1{font-size:clamp(28px,4.4vw,46px);font-weight:800;letter-spacing:-.02em;margin:18px 0 12px}
+.hero h1 span{background:linear-gradient(90deg,var(--cyan),var(--purple));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--muted);max-width:640px;margin:0 auto;font-size:16px}
+.hero .cta{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:26px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:10px;font-weight:700;font-size:14px;text-decoration:none;border:1px solid var(--border);background:var(--card);transition:.15s}
+.btn:hover{background:var(--card-h);border-color:var(--sky)}
+.btn.primary{background:linear-gradient(135deg,#0891b2,#7c3aed);border-color:transparent;color:#fff}
+.btn.primary:hover{filter:brightness(1.12)}
+.notice{max-width:760px;margin:22px auto 0;font-size:13px;color:var(--muted)}
+
+/* ── 대시보드 창 ─────────────────── */
+section{padding:0 20px}
+.sec-title{max-width:1240px;margin:0 auto 14px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.sec-title h2{font-size:22px;font-weight:800}
+.sec-title p{color:var(--muted);font-size:14px}
+.window{max-width:1240px;margin:0 auto;border:1px solid var(--border);border-radius:16px;overflow:hidden;background:var(--bg);
+  box-shadow:0 30px 80px rgba(0,0,0,.5),0 0 0 1px rgba(0,240,255,.05),0 0 60px rgba(0,240,255,.06)}
+.titlebar{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#060B16;border-bottom:1px solid #152238;font-size:12.5px;color:var(--muted)}
+.dots{display:flex;gap:6px}.dots span{width:11px;height:11px;border-radius:50%;background:#334155}
+.titlebar b{color:var(--text);font-weight:600}
+.app{display:grid;grid-template-columns:230px 1fr;min-height:720px}
+.side{background:#060B16;border-right:1px solid #152238;padding:16px 10px}
+.brand{padding:4px 10px 14px;border-bottom:1px solid #152238;margin-bottom:8px}
+.brand b{display:block;font-size:15px}
+.brand small{color:var(--muted);font-size:11px}
+.grp{font-size:11px;color:var(--cyan);font-weight:700;padding:12px 10px 4px;letter-spacing:.04em}
+.nav{display:flex;width:100%;align-items:center;justify-content:space-between;gap:6px;text-align:left;background:none;border:0;
+  padding:8px 10px;border-radius:8px;font-size:13.5px;color:#CBD5E1}
+.nav kbd{font-family:inherit;font-size:10.5px;color:var(--dim)}
+.nav:hover{background:#0F1F38}
+.nav[aria-current="page"]{background:#0C2340;color:var(--cyan);box-shadow:inset 3px 0 0 var(--cyan)}
+.main{padding:18px;min-width:0}
+.main:focus{outline:none}
+.crumb{font-size:12px;color:var(--dim);margin-bottom:4px}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.head h3{font-size:20px;font-weight:800}
+.hud{font-size:11.5px;color:var(--sky);letter-spacing:.06em;font-weight:600}
+.clock{font-variant-numeric:tabular-nums;font-size:13px;color:var(--muted)}
+
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.025),transparent 40%),var(--card);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;min-width:0}
+.card h4{font-size:14px;font-weight:700;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card h4 small{font-size:11px;color:var(--dim);font-weight:500}
+.c3{grid-column:span 3}.c4{grid-column:span 4}.c5{grid-column:span 5}.c6{grid-column:span 6}.c7{grid-column:span 7}.c8{grid-column:span 8}.c12{grid-column:span 12}
+
+.stat{display:flex;flex-direction:column;gap:2px}
+.stat .n{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.stat .l{font-size:12.5px;color:var(--muted)}
+.stat .d{font-size:11.5px;margin-top:4px}
+.cyan{color:var(--cyan)}.purple{color:#C084FC}.amber{color:#FBBF24}.emerald{color:#34D399}.rose{color:#FB7185}.pink{color:var(--pink)}
+
+/* 타임라인 */
+.tl{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.slot{border:1px solid var(--border);border-radius:10px;padding:8px;background:var(--panel);font-size:12px;min-height:74px;position:relative}
+.slot b{display:block;font-size:11px;color:var(--dim);font-weight:600}
+.slot .s{font-weight:700;font-size:13px;margin-top:2px}
+.slot .c{color:var(--muted);font-size:11.5px}
+.slot.free .s{color:var(--dim);font-weight:500}
+.slot.now{border-color:var(--cyan);box-shadow:0 0 0 1px var(--cyan),0 0 18px rgba(0,240,255,.25)}
+.slot.now::after{content:"NOW";position:absolute;top:6px;right:7px;font-size:9.5px;font-weight:800;color:var(--cyan)}
+.slot.done{opacity:.5}
+
+/* 급식 */
+.meal ul{list-style:none;display:flex;flex-wrap:wrap;gap:6px}
+.meal li{font-size:12.5px;padding:4px 9px;border-radius:999px;background:#08253B;border:1px solid #0c4a6e;color:#BAE6FD}
+.meal .kcal{margin-top:10px;font-size:12px;color:var(--muted)}
+.seg{display:flex;gap:4px}
+.seg button{background:var(--panel);border:1px solid var(--border);border-radius:7px;font-size:11.5px;padding:3px 8px}
+.seg button[aria-pressed="true"]{border-color:var(--cyan);color:var(--cyan)}
+
+/* 일정 / 할 일 */
+.list{list-style:none;display:flex;flex-direction:column;gap:6px}
+.list li{display:flex;align-items:center;gap:10px;font-size:13px;padding:7px 9px;background:var(--panel);border:1px solid var(--border);border-radius:9px}
+.list .date{font-variant-numeric:tabular-nums;font-size:11.5px;color:var(--sky);min-width:62px;font-weight:700}
+.dd{margin-left:auto;font-size:11.5px;font-weight:800;padding:2px 8px;border-radius:999px;background:#2A1224;color:var(--pink);border:1px solid #831843}
+.todo li label{display:flex;gap:9px;align-items:center;flex:1;cursor:pointer}
+.todo input[type=checkbox]{accent-color:var(--emerald);width:16px;height:16px}
+.todo li.ok span{text-decoration:line-through;color:var(--dim)}
+.todo .x{margin-left:auto;background:none;border:0;color:var(--dim);font-size:16px;line-height:1;padding:0 4px}
+.todo .x:hover{color:var(--rose)}
+.addrow{display:flex;gap:6px;margin-top:8px}
+.addrow input{flex:1;min-width:0;background:var(--panel);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:7px 10px;font:inherit;font-size:13px}
+.addrow button{background:#0C2340;border:1px solid var(--cyan);color:var(--cyan);border-radius:8px;padding:0 12px;font-size:13px;font-weight:700}
+.bar{height:6px;background:var(--panel);border-radius:99px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--emerald),var(--cyan));transition:width .3s}
+
+/* 포스트잇 */
+.notes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.note{border-radius:10px;padding:10px;font-size:12.5px;min-height:84px;border:1px solid;white-space:pre-wrap}
+.n1{background:#1F1538;border-color:#581C87;color:#E9D5FF}
+.n2{background:#08253B;border-color:#0c4a6e;color:#BAE6FD}
+.n3{background:#2A1224;border-color:#831843;color:#FBCFE8}
+.n4{background:#1c1a0c;border-color:#78350F;color:#FDE68A}
+
+/* 결재 표 */
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:8px 9px;border-bottom:1px solid #15284a}
+th{font-size:11.5px;color:var(--dim);font-weight:600}
+.tag{font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;border:1px solid}
+.t-cy{color:var(--sky);border-color:#0c4a6e;background:#08253B}
+.t-am{color:#FBBF24;border-color:#78350F;background:#1c1a0c}
+.t-pu{color:#C084FC;border-color:#581C87;background:#1F1538}
+
+/* 기능 소개 화면 */
+.feature{display:grid;grid-template-columns:1.2fr 1fr;gap:14px}
+.feature ul.points{list-style:none;display:flex;flex-direction:column;gap:8px}
+.feature ul.points li{font-size:13.5px;padding:10px 12px;border:1px solid var(--border);background:var(--panel);border-radius:10px}
+.feature ul.points li b{color:var(--cyan)}
+.lock{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:#FDE68A;background:#1c1a0c;border:1px solid #78350F;border-radius:10px;padding:10px 12px;margin-top:12px}
+.mock{border:1px dashed var(--border);border-radius:12px;padding:14px;background:var(--panel);font-size:13px}
+.mock .row{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid #15284a}
+.mock .row:last-child{border:0}
+.mock .row span:last-child{color:var(--muted)}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.fake{background:#0C2340;border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-size:12.5px;font-weight:700}
+.fake.go{border-color:var(--cyan);color:var(--cyan)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#0F172A;border:1px solid var(--cyan);
+  color:var(--text);padding:10px 16px;border-radius:10px;font-size:13.5px;transition:.25s;z-index:50;max-width:90vw}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ── 웹앱 카드 ──────────────────── */
+.apps{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.appcard{display:flex;flex-direction:column;gap:10px;text-decoration:none;border:1px solid var(--border);background:var(--card);border-radius:16px;padding:20px;transition:.18s}
+.appcard:hover{transform:translateY(-3px);border-color:var(--sky);box-shadow:0 14px 40px rgba(0,0,0,.4)}
+.appcard .ic{font-size:30px}
+.appcard h3{font-size:17px}
+.appcard p{font-size:13.5px;color:var(--muted);flex:1}
+.appcard .go{font-size:13px;font-weight:700;color:var(--cyan)}
+
+footer{max-width:1240px;margin:56px auto 0;padding:24px 20px 48px;border-top:1px solid #152238;color:var(--dim);font-size:12.5px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+@media (max-width:1060px){
+  .c3{grid-column:span 6}.c4,.c5,.c7,.c8{grid-column:span 12}.c6{grid-column:span 12}
+  .apps{grid-template-columns:1fr}
+  .feature{grid-template-columns:1fr}
+}
+@media (max-width:760px){
+  .app{grid-template-columns:1fr}
+  .side{display:flex;gap:6px;overflow-x:auto;padding:8px;border-right:0;border-bottom:1px solid #152238}
+  .brand,.grp,.nav kbd{display:none}
+  .nav{white-space:nowrap;width:auto}
+  .tl{grid-template-columns:repeat(4,1fr)}
+  .c3{grid-column:span 12}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <span class="badge"><i></i>WEB DEMO · 예시 데이터</span>
+  <h1><span>모두의에듀파인</span> 스마트대시보드</h1>
+  <p>나이스·K-에듀파인 업무와 수업 준비를 한 화면에 모은 교사용 Windows 프로그램입니다.
+     이 페이지에서는 실제 로그인 없이 예시 데이터로 주요 화면을 둘러볼 수 있습니다.</p>
+  <div class="cta">
+    <a class="btn primary" href="#dashboard">대시보드 둘러보기</a>
+    <a class="btn" href="#webapps">수업용 웹앱 바로 써보기</a>
+  </div>
+  <p class="notice">학교·교사·학생 이름은 모두 가상의 예시입니다. 이 데모는 나이스·에듀파인에 접속하지 않으며,
+    입력한 내용은 방문자 브라우저에만 저장됩니다.</p>
+</header>
+
+<section id="dashboard" aria-labelledby="dash-title" style="scroll-margin-top:20px">
+  <div class="sec-title">
+    <h2 id="dash-title">대시보드 체험</h2>
+    <p>왼쪽 메뉴를 눌러 각 기능 화면을 확인해 보세요. 할 일은 직접 추가·체크할 수 있습니다.</p>
+  </div>
+
+  <div class="window">
+    <div class="titlebar">
+      <div class="dots" aria-hidden="true"><span></span><span></span><span></span></div>
+      <b>모두의 대시보드 - 교직 AI 비서 (JARVIS Core)</b>
+      <span style="margin-left:auto" class="clock" id="clock"></span>
+    </div>
+    <div class="app">
+      <nav class="side" aria-label="대시보드 메뉴" id="side"></nav>
+      <main class="main" id="view" tabindex="-1"></main>
+    </div>
+  </div>
+</section>
+
+<section id="webapps" aria-labelledby="apps-title" style="margin-top:56px;scroll-margin-top:20px">
+  <div class="sec-title">
+    <h2 id="apps-title">수업용 웹앱</h2>
+    <p>대시보드 '교사용 툴킷'에 들어 있는 웹앱을 로그인 없이 그대로 써 볼 수 있습니다.</p>
+  </div>
+  <div class="apps">
+    <a class="appcard" href="apps/seats.html">
+      <span class="ic" aria-hidden="true">🪑</span>
+      <h3>모두의 자리뽑기</h3>
+      <p>학생 명단과 교실 배치를 정하고, 짝 피하기·앞자리 같은 규칙을 걸어 무작위로 자리를 배치합니다. 예시 학생 24명이 미리 들어 있습니다.</p>
+      <span class="go">열기 →</span>
+    </a>
+    <a class="appcard" href="apps/roulette.html">
+      <span class="ic" aria-hidden="true">🎡</span>
+      <h3>모두의 룰렛</h3>
+      <p>발표자·모둠·순서를 룰렛과 사다리 같은 게임 방식으로 공정하게 뽑습니다. 명단 저장과 결과 기록은 브라우저에 남습니다.</p>
+      <span class="go">열기 →</span>
+    </a>
+    <a class="appcard" href="apps/toolkit.html">
+      <span class="ic" aria-hidden="true">🧰</span>
+      <h3>모두의 툴킷</h3>
+      <p>타이머, 체크리스트, QR 코드, 메모 등 수업 중에 바로 꺼내 쓰는 작은 도구 모음입니다.</p>
+      <span class="go">열기 →</span>
+    </a>
+  </div>
+</section>
+
+<footer>
+  <span>© 창순기획 · 모두의에듀파인 스마트대시보드 v3.5 웹 데모</span>
+  <span>나이스(NEIS)·K-에듀파인은 각 운영 기관의 서비스이며, 이 데모는 해당 서비스와 연결되어 있지 않습니다.</span>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+var $ = function(s, el){ return (el||document).querySelector(s); };
+var esc = function(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
+
+// ── 예시 데이터 ─────────────────────
+var SCHOOL = '모두중학교 (예시)';
+var DAYS = ['일','월','화','수','목','금','토'];
+var PERIODS = [['1교시','09:00','09:45'],['2교시','09:55','10:40'],['3교시','10:50','11:35'],['4교시','11:45','12:30'],
+               ['5교시','13:30','14:15'],['6교시','14:25','15:10'],['7교시','15:20','16:05']];
+// 요일별 내 시간표 (월~금)
+var MY_TT = {
+  1:['1-3 국어','','2-1 국어','1-7 국어','','창체(동아리)',''],
+  2:['','1-7 국어','1-1 국어','','2-4 국어','',''],
+  3:['2-1 국어','1-3 국어','','1-7 국어 (평가)','','자율활동',''],
+  4:['1-1 국어','','2-4 국어','','1-3 국어','2-1 국어',''],
+  5:['','1-7 국어','','2-4 국어','1-1 국어','','']
+};
+var MEALS = [
+  ['현미밥','소고기미역국','닭갈비','시금치나물','배추김치','요구르트'],
+  ['차조밥','순두부찌개','돈육장조림','콩나물무침','깍두기','사과'],
+  ['카레라이스','유부장국','치킨너겟','양배추샐러드','배추김치','주스'],
+  ['잡곡밥','된장찌개','고등어구이','어묵볶음','총각김치','바나나'],
+  ['볶음밥','계란국','떡갈비','감자채볶음','배추김치','아이스크림']
+];
+function addDays(d, n){ var x = new Date(d); x.setDate(x.getDate()+n); return x; }
+function md(d){ return (d.getMonth()+1)+'.'+String(d.getDate()).padStart(2,'0')+' ('+DAYS[d.getDay()]+')'; }
+function dday(d){ var t = new Date(); t.setHours(0,0,0,0); var x = new Date(d); x.setHours(0,0,0,0); var n = Math.round((x-t)/864e5); return n===0?'D-DAY':(n>0?'D-'+n:'D+'+(-n)); }
+var today = new Date();
+var EVENTS = [
+  [addDays(today,2),'학년 협의회 (교무실 3층)'],
+  [addDays(today,4),'2차 지필평가 출제 원안 제출'],
+  [addDays(today,8),'학부모 상담 주간 시작'],
+  [addDays(today,13),'교내 축제 및 학예제'],
+  [addDays(today,21),'겨울방학식']
+];
+
+// ── 메뉴 ─────────────────────────
+var MENU = [
+  ['대시보드', [['briefing','🏠 홈 대시보드','Ctrl+1']]],
+  ['나이스 (NEIS)', [['bokmu','🏫 복무 · 출결','Ctrl+2'],['student','📝 학생 · 생기부','Ctrl+3']]],
+  ['K-에듀파인', [['approval','📥 결재 · 문서함','Ctrl+4'],['document','📄 기안문 작성','Ctrl+5'],['punui','💰 품의 · 예산','Ctrl+6']]],
+  ['교직 도구', [['bokbut','⚡ 모두의 복붙','Ctrl+B'],['memo','📝 스마트 메모','Ctrl+7'],['calendar','📅 학사 캘린더','Ctrl+8'],['timetable','🕒 시간표 관리','Ctrl+9']]],
+  ['문서 · 툴킷', [['hakffice','📑 모두의 학피스',''],['pdf','📑 PDF 툴킷',''],['toolkit','🪑 교사용 툴킷','']]],
+  ['설정', [['settings','⚙️ 환경설정',''],['evpn','🌐 원격 EVPN','Ctrl+0']]]
+];
+var LABEL = {};
+var side = $('#side');
+var html = '<div class="brand"><b>모두의 대시보드</b><small>교직 AI 비서 · v3.5</small></div>';
+MENU.forEach(function(g){
+  html += '<div class="grp">'+esc(g[0])+'</div>';
+  g[1].forEach(function(it){
+    LABEL[it[0]] = [it[1], g[0]];
+    html += '<button class="nav" data-view="'+it[0]+'"><span>'+esc(it[1])+'</span><kbd>'+esc(it[2])+'</kbd></button>';
+  });
+});
+side.innerHTML = html;
+side.addEventListener('click', function(e){
+  var b = e.target.closest('.nav'); if(!b) return;
+  show(b.dataset.view, true);
+});
+
+// ── 공통 ─────────────────────────
+var toastTimer;
+function toast(msg){
+  var t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2600);
+}
+document.addEventListener('click', function(e){
+  var f = e.target.closest('[data-demo]');
+  if(f) toast(f.dataset.demo || '데모에서는 실제로 실행되지 않습니다. 프로그램에서는 이 버튼으로 바로 처리합니다.');
+});
+function head(id, sub){
+  var l = LABEL[id];
+  return '<div class="crumb">'+esc(l[1])+' › '+esc(l[0].replace(/^\S+\s/,''))+'</div>'+
+         '<div class="head"><h3>'+esc(l[0])+'</h3><span class="hud">'+esc(sub||'')+'</span></div>';
+}
+
+// ── 홈 대시보드 ──────────────────
+var TODO_KEY = 'MODU_DEMO_home_todo';
+var DEFAULT_TODO = [
+  {t:'1-7 국어 수행평가 채점 마무리', ok:false},
+  {t:'학부모 상담 일정 안내문 발송', ok:false},
+  {t:'방과후 출석부 제출', ok:true},
+  {t:'교과협의회 회의록 결재 올리기', ok:false}
+];
+function loadTodo(){ try{ return JSON.parse(localStorage.getItem(TODO_KEY)) || DEFAULT_TODO.slice(); }catch(e){ return DEFAULT_TODO.slice(); } }
+function saveTodo(v){ try{ localStorage.setItem(TODO_KEY, JSON.stringify(v)); }catch(e){} }
+
+function currentPeriod(){
+  var now = new Date(), m = now.getHours()*60 + now.getMinutes();
+  for (var i=0;i<PERIODS.length;i++){
+    var s = PERIODS[i][1].split(':'), e = PERIODS[i][2].split(':');
+    var sm = +s[0]*60 + +s[1], em = +e[0]*60 + +e[1];
+    if (m < sm) return {idx:i, state:'before'};
+    if (m <= em) return {idx:i, state:'now'};
+  }
+  return {idx:PERIODS.length, state:'after'};
+}
+
+var mealOffset = 0;
+function schoolDay(offset){
+  // 주말이면 다음 월요일 기준
+  var d = new Date(today);
+  if (d.getDay()===6) d = addDays(d,2); else if (d.getDay()===0) d = addDays(d,1);
+  var step = offset>0?1:-1, n = Math.abs(offset);
+  while(n>0){ d = addDays(d,step); if(d.getDay()!==0 && d.getDay()!==6) n--; }
+  return d;
+}
+
+function viewBriefing(){
+  var d = schoolDay(0), dow = d.getDay();
+  var tt = MY_TT[dow] || [];
+  var isToday = d.toDateString() === today.toDateString();
+  var cp = isToday ? currentPeriod() : {idx:-1,state:'before'};
+  var classes = tt.filter(Boolean).length;
+  var slots = PERIODS.map(function(p,i){
+    var s = tt[i] || '';
+    var cls = 'slot' + (s?'':' free') + (isToday && cp.state==='now' && cp.idx===i ? ' now' : '') + (isToday && (i<cp.idx) ? ' done' : '');
+    return '<div class="'+cls+'"><b>'+p[0]+' · '+p[1]+'</b><div class="s">'+esc(s||'공강')+'</div>'+(s?'<div class="c">'+esc(s.split(' ')[0])+' 교실</div>':'')+'</div>';
+  }).join('');
+  var todo = loadTodo();
+  var done = todo.filter(function(x){return x.ok;}).length;
+
+  return head('briefing', 'NEIS LINKED ✦ ' + SCHOOL) +
+  '<div class="grid">'+
+    stat('c3','cyan','📥 결재 대기','3','건','오늘 마감 1건','amber')+
+    stat('c3','purple','📢 공람 미확인','7','건','신규 2건','muted')+
+    stat('c3','emerald','🗂 오늘 수업',String(classes),'시간','다음: '+nextClass(tt,cp,isToday),'muted')+
+    stat('c3','pink','🎯 지필평가 출제 마감',dday(EVENTS[1][0]).replace('D-',''),'일 남음',md(EVENTS[1][0]),'muted')+
+
+    '<div class="card c12"><h4>🕒 실시간 타임라인 <small>'+md(d)+(isToday?' · 오늘':' · 다음 수업일')+'</small></h4><div class="tl">'+slots+'</div></div>'+
+
+    '<div class="card c5 meal" id="mealCard"></div>'+
+
+    '<div class="card c7"><h4>✅ 오늘 할 일 미션 <small id="todoCount">'+done+'/'+todo.length+' 완료</small></h4>'+
+      '<div class="bar" aria-hidden="true"><i id="todoBar" style="width:'+(todo.length?done/todo.length*100:0)+'%"></i></div>'+
+      '<ul class="list todo" id="todoList" style="margin-top:10px"></ul>'+
+      '<form class="addrow" id="todoForm"><label class="sr" for="todoInp" style="position:absolute;left:-9999px">할 일 추가</label>'+
+      '<input id="todoInp" placeholder="할 일을 입력하고 Enter" maxlength="60" autocomplete="off"><button>추가 +</button></form></div>'+
+
+    '<div class="card c6"><h4>📅 나이스 학사일정 레이더 <small>예시 일정</small></h4><ul class="list">'+
+      EVENTS.map(function(e){ return '<li><span class="date">'+md(e[0])+'</span><span>'+esc(e[1])+'</span><span class="dd">'+dday(e[0])+'</span></li>'; }).join('')+
+    '</ul></div>'+
+
+    '<div class="card c6"><h4>📝 감성 글래스 포스트잇</h4><div class="notes">'+
+      '<div class="note n1">1-7 수행평가\n루브릭 최종본 공유하기</div>'+
+      '<div class="note n2">복사실 토너 교체 요청\n(행정실)</div>'+
+      '<div class="note n3">금요일 6교시\n동아리 장소 변경 → 시청각실</div>'+
+      '<div class="note n4">학습지 3차시분\n미리 인쇄</div>'+
+    '</div></div>'+
+  '</div>';
+}
+function stat(col, color, label, n, unit, sub, subColor){
+  return '<div class="card '+col+' stat"><span class="l">'+label+'</span><span class="n '+color+'">'+n+'<small style="font-size:14px;color:var(--muted);font-weight:600"> '+unit+'</small></span><span class="d '+(subColor==='muted'?'':subColor)+'" style="'+(subColor==='muted'?'color:var(--muted)':'')+'">'+esc(sub)+'</span></div>';
+}
+function nextClass(tt, cp, isToday){
+  var start = isToday ? (cp.state==='now' ? cp.idx+1 : cp.idx) : 0;
+  for (var i=Math.max(start,0); i<tt.length; i++) if (tt[i]) return PERIODS[i][0]+' '+tt[i];
+  return '오늘 수업 끝';
+}
+function renderMeal(){
+  var d = schoolDay(mealOffset);
+  var m = MEALS[(d.getDay()+4)%5];
+  $('#mealCard').innerHTML =
+    '<h4>🥗 나이스 실시간 급식 식단 <span class="seg">'+
+      '<button data-meal="-1" aria-label="이전 수업일">◀</button>'+
+      '<button aria-pressed="'+(mealOffset===0)+'" data-meal="0">'+md(d)+'</button>'+
+      '<button data-meal="1" aria-label="다음 수업일">▶</button></span></h4>'+
+    '<ul>'+m.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>'+
+    '<div class="kcal">중식 · 약 '+(720 + (d.getDate()%7)*15)+' kcal · 알레르기 정보는 프로그램에서 표시</div>';
+}
+function renderTodo(){
+  var todo = loadTodo(), done = todo.filter(function(x){return x.ok;}).length;
+  $('#todoList').innerHTML = todo.length ? todo.map(function(x,i){
+    return '<li class="'+(x.ok?'ok':'')+'"><label><input type="checkbox" data-i="'+i+'" '+(x.ok?'checked':'')+'><span>'+esc(x.t)+'</span></label>'+
+           '<button class="x" data-del="'+i+'" aria-label="'+esc(x.t)+' 삭제">×</button></li>';
+  }).join('') : '<li style="color:var(--dim)">등록된 할 일이 없습니다.</li>';
+  $('#todoCount').textContent = done+'/'+todo.length+' 완료';
+  $('#todoBar').style.width = (todo.length? done/todo.length*100 : 0) + '%';
+}
+function bindBriefing(){
+  renderMeal(); renderTodo();
+  $('#mealCard').addEventListener('click', function(e){
+    var b = e.target.closest('[data-meal]'); if(!b) return;
+    var v = +b.dataset.meal; mealOffset = v===0 ? 0 : mealOffset+v; renderMeal();
+  });
+  $('#todoList').addEventListener('change', function(e){
+    if(!e.target.dataset.i) return;
+    var t = loadTodo(); t[+e.target.dataset.i].ok = e.target.checked; saveTodo(t); renderTodo();
+  });
+  $('#todoList').addEventListener('click', function(e){
+    var b = e.target.closest('[data-del]'); if(!b) return;
+    var t = loadTodo(); t.splice(+b.dataset.del,1); saveTodo(t); renderTodo();
+  });
+  $('#todoForm').addEventListener('submit', function(e){
+    e.preventDefault(); var inp = $('#todoInp'), v = inp.value.trim(); if(!v) return;
+    var t = loadTodo(); t.push({t:v, ok:false}); saveTodo(t); inp.value=''; renderTodo();
+  });
+}
+
+// ── 기능 소개 화면 ─────────────────
+function feature(id, sub, points, mockTitle, rows, buttons, lockMsg){
+  return head(id, sub) +
+  '<div class="feature">'+
+    '<div class="card"><h4>이 화면에서 하는 일</h4><ul class="points">'+
+      points.map(function(p){ return '<li>'+p+'</li>'; }).join('')+'</ul>'+
+      '<div class="lock"><span aria-hidden="true">🔒</span><span>'+esc(lockMsg || '실제 프로그램에서는 교사 본인의 인증서로 로그인한 뒤 동작합니다. 웹 데모에서는 화면 구성만 보여 줍니다.')+'</span></div>'+
+    '</div>'+
+    '<div class="card"><h4>'+esc(mockTitle)+' <small>예시</small></h4><div class="mock">'+
+      rows.map(function(r){ return '<div class="row"><span>'+esc(r[0])+'</span><span>'+esc(r[1])+'</span></div>'; }).join('')+
+    '</div><div class="btnrow">'+
+      buttons.map(function(b,i){ return '<button class="fake'+(i===0?' go':'')+'" data-demo>'+esc(b)+'</button>'; }).join('')+
+    '</div></div>'+
+  '</div>';
+}
+
+var VIEWS = {
+  briefing: viewBriefing,
+  bokmu: function(){ return feature('bokmu','NEIS · 복무/출결',
+    ['<b>복무 신청</b> — 조퇴·외출·출장·연가를 날짜와 사유만 골라 나이스에 바로 상신합니다.',
+     '<b>학생 출결</b> — "3번 질병결석"처럼 입력하거나 엑셀로 한 번에 등록합니다.',
+     '<b>월마감 점검</b> — 출결 누락과 증빙 서류 미제출 학생을 모아 보여 줍니다.'],
+    '오늘 출결 현황 (1학년 7반)', [['재적','24명'],['출석','22명'],['질병결석','1명 · 7번'],['지각','1명 · 15번'],['증빙 미제출','1건']],
+    ['⚡ 출결 입력','📋 복무 상신','📊 월마감 점검']); },
+  student: function(){ return feature('student','NEIS · 학생/생기부',
+    ['<b>학생 명렬표</b> — 반별 학생 목록과 역할, 관찰 메모를 한 곳에서 관리합니다.',
+     '<b>누가기록</b> — 수업 중 관찰한 내용을 쌓아 두고 행동특성 문장 초안을 만듭니다.',
+     '<b>생기부 초안</b> — 교과세특·창체 문장을 AI로 다듬고 글자 수(바이트)를 검사합니다.'],
+    '누가기록 (예시 학생)', [['1번 김민준','모둠 토의에서 의견 조율'],['2번 이서연','문학 작품 해석 발표'],['3번 박도윤','개념 설명 도우미 활동'],['4번 정서윤','학급 환경 정리 솔선']],
+    ['✍️ 문장 초안 만들기','📏 바이트 검사','📤 엑셀 내보내기'], '학생 정보는 교사 PC 안에만 저장되며 외부로 보내지 않습니다. 데모의 이름은 모두 가상입니다.'); },
+  approval: function(){ return head('approval','K-에듀파인 · 결재/문서함') +
+    '<div class="card"><h4>📥 결재 · 공람 대기 <small>예시 문서</small></h4><table><thead><tr><th>구분</th><th>제목</th><th>기안자</th><th>기한</th></tr></thead><tbody>'+
+    [['결재','t-cy','2학년 현장체험학습 운영 계획(안)','교사 A','오늘'],['결재','t-cy','과학실 소모품 구입 품의','교사 B','내일'],['결재','t-cy','교내 독서 골든벨 결과 보고','교사 C',md(addDays(today,3))],
+     ['공람','t-pu','2026학년도 학교폭력 예방교육 실시 안내','교육청','—'],['공람','t-pu','겨울방학 중 학생 안전 지도 협조','교육청','—'],['공람','t-pu','교원 연수 신청 안내(직무)','교육청','—']]
+    .map(function(r){ return '<tr><td><span class="tag '+r[1]+'">'+r[0]+'</span></td><td>'+esc(r[2])+'</td><td style="color:var(--muted)">'+esc(r[3])+'</td><td style="color:var(--muted)">'+esc(r[4])+'</td></tr>'; }).join('')+
+    '</tbody></table><div class="btnrow"><button class="fake go" data-demo>✅ 선택 공람 일괄 확인</button><button class="fake" data-demo>📄 문서등록대장 열기</button><button class="fake" data-demo>🤖 공문 요약</button></div>'+
+    '<div class="lock"><span aria-hidden="true">🔒</span><span>실제 프로그램에서는 본인 인증서로 K-에듀파인에 로그인해 목록을 불러옵니다. 결재처럼 되돌릴 수 없는 작업은 확인을 거친 뒤 실행합니다.</span></div></div>'; },
+  document: function(){ return feature('document','K-에듀파인 · 기안문',
+    ['<b>기안문 초안</b> — 제목과 핵심 내용만 쓰면 공문서 형식(관련·붙임·끝.)에 맞춰 본문을 만듭니다.',
+     '<b>맞춤법·형식 점검</b> — 날짜 표기, 항목 기호(1. 가. 1))와 띄어쓰기를 바로잡습니다.',
+     '<b>결재선 불러오기</b> — 예산 규모에 맞는 위임 전결 결재선을 골라 붙입니다.'],
+    '기안문 미리보기', [['제목','2학년 진로 체험 프로그램 운영 계획'],['관련','교육청 진로교육과-0000(예시)'],['본문','1. 목적 … 2. 일시 … 3. 대상 …'],['붙임','운영 계획서 1부.  끝.']],
+    ['🤖 초안 만들기','🧹 형식 점검','📎 에듀파인으로 보내기']); },
+  punui: function(){ return feature('punui','K-에듀파인 · 품의/예산',
+    ['<b>품의 작성 도우미</b> — 쇼핑몰 장바구니를 읽어 품명·규격·수량·단가를 품의 시트로 옮깁니다.',
+     '<b>예산 잔액 확인</b> — 사업별 집행액과 남은 예산을 한눈에 봅니다.',
+     '<b>물품 검수</b> — 도착한 물품의 검수 조서를 빠르게 작성합니다.'],
+    '예산 현황 (예시 사업)', [['국어과 교수학습 운영','1,200,000원 중 64% 집행'],['독서 교육 활성화','800,000원 중 31% 집행'],['학급 운영비 (1-7)','300,000원 중 88% 집행']],
+    ['🛒 장바구니 읽기','📝 품의서 만들기','📦 검수 조서']); },
+  bokbut: function(){ return feature('bokbut','교직 도구 · 모두의 복붙',
+    ['<b>자주 쓰는 문구</b> — 학부모 안내, 출결 사유, 공문 상투어를 단축키 한 번으로 붙여 넣습니다.',
+     '<b>상황별 묶음</b> — 상담·평가·생활지도처럼 상황별로 문구를 정리합니다.'],
+    '저장된 문구', [['상담 안내','안녕하세요, 1학년 7반 담임입니다. …'],['질병결석 사유','병원 진료(진료확인서 제출 예정)'],['공문 끝맺음','붙임 1부.  끝.']],
+    ['📋 복사','➕ 문구 추가'], '데모에서는 클립보드에 복사하지 않습니다.'); },
+  memo: function(){ return feature('memo','교직 도구 · 스마트 메모',
+    ['<b>빠른 메모</b> — 회의·통화 중 메모를 남기고 태그로 정리합니다.',
+     '<b>메일로 보내기</b> — 정리한 메모를 내 지메일로 바로 보냅니다(구글 연동 시).',
+     '<b>그래프 보기</b> — 메모 사이의 연결을 옵시디언 같은 그래프로 봅니다.'],
+    '최근 메모', [['교과협의회','평가 기준 통일, 다음 주 수요일 재논의'],['학부모 통화','7번 학생 병원 진료로 결석'],['아이디어','토론 수업 역할 카드 만들기']],
+    ['✉️ 메일로 보내기','🔮 그래프 보기'], '데모에서는 메일을 보내지 않습니다.'); },
+  calendar: function(){ return head('calendar','교직 도구 · 학사 캘린더') + calendarView(); },
+  timetable: function(){ return head('timetable','교직 도구 · 시간표 관리') +
+    '<div class="card"><h4>🏛️ 하이퍼 주간시간표 <small>예시 · 국어 교사</small></h4><div style="overflow-x:auto"><table><thead><tr><th>교시</th>'+
+    [1,2,3,4,5].map(function(d){ return '<th>'+DAYS[d]+'</th>'; }).join('')+'</tr></thead><tbody>'+
+    PERIODS.map(function(p,i){ return '<tr><td style="color:var(--muted);white-space:nowrap">'+p[0]+'</td>'+[1,2,3,4,5].map(function(d){ var s = MY_TT[d][i]; return '<td'+(s?'':' style="color:var(--dim)"')+'>'+esc(s||'—')+'</td>'; }).join('')+'</tr>'; }).join('')+
+    '</tbody></table></div><div class="btnrow"><button class="fake go" data-demo>📂 시간표 엑셀/CSV 업로드</button><button class="fake" data-demo>🔁 보강·교체 찾기</button></div>'+
+    '<div class="lock"><span aria-hidden="true">🔒</span><span>프로그램에서는 나이스에서 내려받은 전체 교사 시간표 파일을 불러와 빈 교사 찾기와 보강 배정을 돕습니다. 이 파일은 교사 PC에만 저장됩니다.</span></div></div>'; },
+  hakffice: function(){ return feature('hakffice','문서 · 모두의 학피스',
+    ['<b>가정통신문·안내문</b> — 항목만 채우면 학교 양식에 맞는 한글(HWP) 문서를 만듭니다.',
+     '<b>서식 모음</b> — 자주 쓰는 학교 서식을 골라 바로 채웁니다.'],
+    '최근 만든 문서', [['가정통신문','겨울방학 생활 안내'],['안내문','학부모 상담 주간 안내'],['계획서','독서 골든벨 운영 계획']],
+    ['📄 새 가정통신문','🖨️ HWP로 저장'], '데모에서는 파일을 만들지 않습니다. 프로그램은 PC에 설치된 한컴오피스를 사용합니다.'); },
+  pdf: function(){ return feature('pdf','문서 · PDF 툴킷',
+    ['<b>합치기·나누기</b> — 여러 PDF를 하나로 묶거나 쪽 단위로 나눕니다.',
+     '<b>암호·압축</b> — 개인정보가 든 문서에 암호를 걸고 용량을 줄입니다.',
+     '<b>이미지 변환</b> — PDF 쪽을 이미지로, 이미지를 PDF로 바꿉니다.'],
+    '작업 대기열', [['학습지_1차시.pdf','3쪽'],['학습지_2차시.pdf','4쪽'],['결과','학습지_묶음.pdf (7쪽)']],
+    ['🧩 합치기','✂️ 나누기','🔐 암호 걸기'], '데모에서는 파일을 올리거나 처리하지 않습니다. 프로그램은 파일을 PC 안에서만 처리합니다.'); },
+  toolkit: function(){ return head('toolkit','문서 · 교사용 툴킷') +
+    '<div class="card"><h4>🪑 수업용 웹앱</h4><p style="color:var(--muted);font-size:13.5px;margin-bottom:12px">이 메뉴의 웹앱은 웹 데모에서도 실제로 써 볼 수 있습니다.</p>'+
+    '<div class="btnrow"><a class="fake go" style="text-decoration:none" href="apps/seats.html">🪑 모두의 자리뽑기</a><a class="fake go" style="text-decoration:none" href="apps/roulette.html">🎡 모두의 룰렛</a><a class="fake go" style="text-decoration:none" href="apps/toolkit.html">🧰 모두의 툴킷</a></div></div>'; },
+  settings: function(){ return feature('settings','설정 · 환경설정',
+    ['<b>학교 설정</b> — 학교 이름을 검색하면 나이스 학교코드와 교육청 코드를 자동으로 채웁니다.',
+     '<b>인증서</b> — 공동인증서 이름만 저장하고, 비밀번호는 Windows 자격 증명 관리자에 암호화해 둡니다.',
+     '<b>화면</b> — 항상 위, 투명도, 미니/전체 모드를 고릅니다.'],
+    '현재 설정 (예시)', [['학교','모두중학교 (예시)'],['담당','1학년 7반 · 국어'],['교육청','경상남도교육청'],['인증서','등록됨 (비밀번호는 표시 안 함)']],
+    ['🔍 학교 검색','💾 저장'], '데모의 설정 값은 모두 예시입니다.'); },
+  evpn: function(){ return feature('evpn','설정 · 원격 EVPN',
+    ['<b>학교 밖 접속</b> — 출장·재택 때 교육청 EVPN을 켜고 나이스·에듀파인에 접속합니다.',
+     '<b>연결 상태</b> — 연결 여부와 남은 시간을 표시하고, 끊기면 알려 줍니다.'],
+    '연결 상태 (예시)', [['EVPN','연결 안 됨'],['마지막 접속','지난주 금요일']],
+    ['🌐 EVPN 연결'], '웹 데모에서는 어떤 망에도 접속하지 않습니다.'); }
+};
+
+function calendarView(){
+  var y = today.getFullYear(), m = today.getMonth();
+  var first = new Date(y, m, 1), last = new Date(y, m+1, 0).getDate();
+  var map = {};
+  EVENTS.forEach(function(e){ if (e[0].getMonth()===m && e[0].getFullYear()===y) map[e[0].getDate()] = e[1]; });
+  var cells = '';
+  for (var i=0;i<first.getDay();i++) cells += '<div></div>';
+  for (var d=1; d<=last; d++){
+    var dow = (first.getDay()+d-1)%7, isT = d===today.getDate();
+    cells += '<div style="min-height:66px;border:1px solid '+(isT?'var(--cyan)':'var(--border)')+';border-radius:8px;padding:5px 6px;background:var(--panel);font-size:11.5px">'+
+      '<b style="color:'+(dow===0?'#FB7185':dow===6?'#7dd3fc':'var(--text)')+'">'+d+'</b>'+
+      (map[d]?'<div style="margin-top:3px;color:#FBCFE8;background:#2A1224;border:1px solid #831843;border-radius:5px;padding:1px 4px;font-size:10.5px">'+esc(map[d])+'</div>':'')+'</div>';
+  }
+  return '<div class="card"><h4>📅 '+y+'년 '+(m+1)+'월 <small>예시 학사일정</small></h4>'+
+    '<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:5px;font-size:11px;color:var(--dim);margin-bottom:5px">'+DAYS.map(function(x){return '<div style="text-align:center">'+x+'</div>';}).join('')+'</div>'+
+    '<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:5px">'+cells+'</div>'+
+    '<div class="btnrow"><button class="fake go" data-demo>➕ 선택한 날짜에 일정 추가</button><button class="fake" data-demo>🔄 학사일정 새로고침</button></div></div>';
+}
+
+function show(id, focus){
+  if (!VIEWS[id]) id = 'briefing';
+  document.querySelectorAll('.nav').forEach(function(b){ b.toggleAttribute('aria-current', false); if (b.dataset.view===id) b.setAttribute('aria-current','page'); });
+  var v = $('#view'); v.innerHTML = VIEWS[id]();
+  if (id==='briefing') bindBriefing();
+  if (focus) v.focus({preventScroll:true});
+}
+show('briefing');
+
+// 시계
+function tick(){ var n = new Date(); $('#clock').textContent = n.getFullYear()+'. '+(n.getMonth()+1)+'. '+n.getDate()+'. ('+DAYS[n.getDay()]+') '+String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0'); }
+tick(); setInterval(tick, 15000);
+})();
+</script>
+</body>
+</html>
